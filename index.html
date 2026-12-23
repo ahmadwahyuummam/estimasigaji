@@ -1058,6 +1058,10 @@
         const MIN_YM = { year: 2026, month: 12 };
         const MAX_YM = { year: 2029, month: 3 };
         const STORAGE_KEY = "buku_kas_shift_v1";
+
+        // === SINKRONISASI CLOUD: ganti dengan URL endpoint JSON milikmu ===
+        // Contoh Firebase Realtime Database: "https://nama-proyek-default-rtdb.firebaseio.com/buku-kas"
+        const SYNC_BASE = "https://GANTI-DENGAN-PROYEKMU.firebaseio.com/buku-kas";
         const INITIAL_FOOTER_TEXT = "last update : 23/12/2026, 14.26.31";
         const SHIFT_OPTIONS = [
           "Off",
@@ -1267,6 +1271,7 @@
           return {
             activeMonth: "2026-12",
             remoteUrl: "",
+            syncId: "",
             fontScale: 1,
             hasSaved: false,
             updatedAt: "",
@@ -1321,6 +1326,7 @@
           return {
             activeMonth,
             remoteUrl: typeof st.remoteUrl === "string" ? st.remoteUrl : "",
+            syncId: sanitizeSyncId(st.syncId),
             fontScale,
             hasSaved: Boolean(st.hasSaved || st.updatedAt),
             updatedAt: typeof st.updatedAt === "string" ? st.updatedAt : "",
@@ -1358,7 +1364,124 @@
           return normalizeState(chosen);
         }
 
+        // ---------- Sinkronisasi cloud: satu link pendek = satu buku ----------
+        const SYNC_ENABLED = !SYNC_BASE.includes("GANTI-DENGAN");
+        let cloudPushTimer = null;
+        let cloudPushing = false;
+        let cloudPushQueued = false;
+
+        function sanitizeSyncId(v) {
+          const s = typeof v === "string" ? v.trim() : "";
+          return /^[a-z0-9]{6,32}$/.test(s) ? s : "";
+        }
+
+        function makeSyncId() {
+          const chars = "abcdefghijkmnpqrstuvwxyz23456789";
+          const buf = new Uint32Array(10);
+          crypto.getRandomValues(buf);
+          let id = "";
+          for (let i = 0; i < buf.length; i++)
+            id += chars[buf[i] % chars.length];
+          return id;
+        }
+
+        function saveLocalOnly() {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (_e) {}
+        }
+
+        function ensureSyncId() {
+          if (!state.syncId) {
+            state.syncId = makeSyncId();
+            saveLocalOnly();
+          }
+          return state.syncId;
+        }
+
+        function cloudUrl() {
+          return SYNC_BASE + "/" + ensureSyncId() + ".json";
+        }
+
+        function setCloudBadge(kind) {
+          if (kind === "ok") updateSyncBadge("Tersinkron", false);
+          else if (kind === "busy") updateSyncBadge("Menyinkron...", false);
+          else if (kind === "off") updateSyncBadge("Cloud belum diatur", true);
+          else updateSyncBadge("Gagal sinkron (cek koneksi)", true);
+        }
+
+        async function pushCloud() {
+          if (!SYNC_ENABLED) return setCloudBadge("off");
+          if (cloudPushing) {
+            cloudPushQueued = true;
+            return;
+          }
+          cloudPushing = true;
+          setCloudBadge("busy");
+          try {
+            const res = await fetch(cloudUrl(), {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(state),
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            setCloudBadge("ok");
+          } catch (_e) {
+            setCloudBadge("fail");
+          } finally {
+            cloudPushing = false;
+            if (cloudPushQueued) {
+              cloudPushQueued = false;
+              pushCloud();
+            }
+          }
+        }
+
+        function scheduleCloudPush() {
+          if (!SYNC_ENABLED) return;
+          clearTimeout(cloudPushTimer);
+          cloudPushTimer = setTimeout(pushCloud, 700);
+        }
+
+        // Versi terbaru (updatedAt) yang menang, di kedua arah
+        async function syncFromCloud() {
+          if (!SYNC_ENABLED) return setCloudBadge("off");
+          if (!state.syncId && !state.hasSaved) return;
+          setCloudBadge("busy");
+          try {
+            const res = await fetch(cloudUrl(), { cache: "no-store" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const remote = await res.json();
+            const hasRemote = Boolean(remote && remote.months);
+            const tRemote = hasRemote
+              ? Date.parse(remote.updatedAt || 0) || 0
+              : 0;
+            const tLocal = state.hasSaved
+              ? Date.parse(state.updatedAt || 0) || 0
+              : 0;
+            if (hasRemote && tRemote > tLocal) {
+              const syncId = state.syncId;
+              state = normalizeState(remote);
+              state.syncId = syncId;
+              saveLocalOnly();
+              renderAll();
+              setCloudBadge("ok");
+            } else if (state.hasSaved && tLocal > tRemote) {
+              await pushCloud();
+            } else {
+              setCloudBadge("ok");
+            }
+          } catch (_e) {
+            setCloudBadge("fail");
+          }
+        }
+
         let state = pickLatestState();
+        const urlSyncId = sanitizeSyncId(
+          new URLSearchParams(window.location.search).get("k"),
+        );
+        if (urlSyncId) state.syncId = urlSyncId;
+
         const undoStack = [];
         const MAX_UNDO = 40;
         let activeRowFilter = "ALL";
@@ -1395,15 +1518,9 @@
         function persistState(markSyncing) {
           state.hasSaved = true;
           state.updatedAt = new Date().toISOString();
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          } catch (_e) {}
-          try {
-            const nextHash = encodeStateHash(state);
-            if (nextHash.length < 120000 && window.location.hash !== nextHash) {
-              history.replaceState(null, "", nextHash);
-            }
-          } catch (_e) {}
+          ensureSyncId();
+          saveLocalOnly();
+          scheduleCloudPush();
           updateSyncBadge(markSyncing ? "Menyimpan..." : "Tersimpan", false);
         }
 
@@ -1896,7 +2013,8 @@
           const url =
             window.location.origin +
             window.location.pathname +
-            encodeStateHash(state);
+            "?k=" +
+            ensureSyncId();
           try {
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(url).catch(() => {});
@@ -2010,16 +2128,18 @@
 
         document
           .getElementById("pullRemoteBtn")
-          .addEventListener("click", pullRemote);
+          .addEventListener("click", syncFromCloud);
         document
           .getElementById("pushRemoteBtn")
-          .addEventListener("click", pushRemote);
-
-        if (state.remoteUrl) {
-          pullRemote();
-        }
+          .addEventListener("click", pushCloud);
 
         renderAll();
+
+        syncFromCloud();
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") syncFromCloud();
+        });
+        window.addEventListener("online", syncFromCloud);
       })();
     </script>
   </body>
