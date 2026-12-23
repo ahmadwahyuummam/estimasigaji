@@ -1059,9 +1059,13 @@
         const MAX_YM = { year: 2029, month: 3 };
         const STORAGE_KEY = "buku_kas_shift_v1";
 
-        // === SINKRONISASI CLOUD: ganti dengan URL endpoint JSON milikmu ===
-        // Contoh Firebase Realtime Database: "https://nama-proyek-default-rtdb.firebaseio.com/buku-kas"
-        const SYNC_BASE = "https://GANTI-DENGAN-PROYEKMU.firebaseio.com/buku-kas";
+        // === SINKRONISASI CLOUD ===
+        // Ganti dengan URL Firebase Realtime Database milikmu (diakhiri .json)
+        const SYNC_URL =
+          "https://GANTI-DENGAN-PROYEKMU.firebaseio.com/estimasigaji.json";
+        const SYNC_ENABLED = !SYNC_URL.includes("GANTI-DENGAN");
+        const PASS_KEY = "buku_kas_shift_pass_v1";
+        const SALT_TEXT = "buku-kas-shift-salt-v1";
         const INITIAL_FOOTER_TEXT = "last update : 23/12/2026, 14.26.31";
         const SHIFT_OPTIONS = [
           "Off",
@@ -1271,7 +1275,6 @@
           return {
             activeMonth: "2026-12",
             remoteUrl: "",
-            syncId: "",
             fontScale: 1,
             hasSaved: false,
             updatedAt: "",
@@ -1326,7 +1329,6 @@
           return {
             activeMonth,
             remoteUrl: typeof st.remoteUrl === "string" ? st.remoteUrl : "",
-            syncId: sanitizeSyncId(st.syncId),
             fontScale,
             hasSaved: Boolean(st.hasSaved || st.updatedAt),
             updatedAt: typeof st.updatedAt === "string" ? st.updatedAt : "",
@@ -1364,26 +1366,13 @@
           return normalizeState(chosen);
         }
 
-        // ---------- Sinkronisasi cloud: satu link pendek = satu buku ----------
-        const SYNC_ENABLED = !SYNC_BASE.includes("GANTI-DENGAN");
-        let cloudPushTimer = null;
-        let cloudPushing = false;
-        let cloudPushQueued = false;
-
-        function sanitizeSyncId(v) {
-          const s = typeof v === "string" ? v.trim() : "";
-          return /^[a-z0-9]{6,32}$/.test(s) ? s : "";
-        }
-
-        function makeSyncId() {
-          const chars = "abcdefghijkmnpqrstuvwxyz23456789";
-          const buf = new Uint32Array(10);
-          crypto.getRandomValues(buf);
-          let id = "";
-          for (let i = 0; i < buf.length; i++)
-            id += chars[buf[i] % chars.length];
-          return id;
-        }
+        // ---------- Sinkronisasi cloud: link biasa, data terkunci kata sandi ----------
+        let syncTimer = null;
+        let syncRunning = false;
+        let syncQueued = false;
+        let passAsked = false;
+        let cryptoKeyCache = null;
+        let cryptoKeyPass = "";
 
         function saveLocalOnly() {
           try {
@@ -1391,83 +1380,152 @@
           } catch (_e) {}
         }
 
-        function ensureSyncId() {
-          if (!state.syncId) {
-            state.syncId = makeSyncId();
-            saveLocalOnly();
-          }
-          return state.syncId;
+        function bytesToB64(bytes) {
+          let bin = "";
+          for (let i = 0; i < bytes.length; i++)
+            bin += String.fromCharCode(bytes[i]);
+          return btoa(bin);
         }
 
-        function cloudUrl() {
-          return SYNC_BASE + "/" + ensureSyncId() + ".json";
+        function b64ToBytes(b64) {
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          return bytes;
+        }
+
+        function getSyncPass(ask) {
+          let pass = "";
+          try {
+            pass = localStorage.getItem(PASS_KEY) || "";
+          } catch (_e) {}
+          if (pass || !ask || passAsked) return pass;
+          passAsked = true;
+          const input = window.prompt(
+            "Kata sandi sinkronisasi (minimal 6 karakter). Pakai kata sandi yang sama di semua perangkat:",
+            "",
+          );
+          if (input && input.length >= 6) {
+            pass = input;
+            try {
+              localStorage.setItem(PASS_KEY, pass);
+            } catch (_e) {}
+          }
+          return pass;
+        }
+
+        async function getCryptoKey(pass) {
+          if (cryptoKeyCache && cryptoKeyPass === pass) return cryptoKeyCache;
+          const enc = new TextEncoder();
+          const base = await crypto.subtle.importKey(
+            "raw",
+            enc.encode(pass),
+            "PBKDF2",
+            false,
+            ["deriveKey"],
+          );
+          const key = await crypto.subtle.deriveKey(
+            {
+              name: "PBKDF2",
+              salt: enc.encode(SALT_TEXT),
+              iterations: 200000,
+              hash: "SHA-256",
+            },
+            base,
+            { name: "AES-GCM", length: 256 },
+            false,
+            ["encrypt", "decrypt"],
+          );
+          cryptoKeyCache = key;
+          cryptoKeyPass = pass;
+          return key;
+        }
+
+        async function encryptState(pass) {
+          const key = await getCryptoKey(pass);
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const data = new TextEncoder().encode(JSON.stringify(state));
+          const ct = await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv: iv },
+            key,
+            data,
+          );
+          return {
+            v: 1,
+            updatedAt: state.updatedAt,
+            iv: bytesToB64(iv),
+            ct: bytesToB64(new Uint8Array(ct)),
+          };
+        }
+
+        async function decryptState(pack, pass) {
+          const key = await getCryptoKey(pass);
+          const pt = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv: b64ToBytes(pack.iv) },
+            key,
+            b64ToBytes(pack.ct),
+          );
+          return JSON.parse(new TextDecoder().decode(pt));
         }
 
         function setCloudBadge(kind) {
           if (kind === "ok") updateSyncBadge("Tersinkron", false);
           else if (kind === "busy") updateSyncBadge("Menyinkron...", false);
           else if (kind === "off") updateSyncBadge("Cloud belum diatur", true);
+          else if (kind === "nopass")
+            updateSyncBadge("Belum ada kata sandi", true);
+          else if (kind === "badpass")
+            updateSyncBadge("Kata sandi salah, muat ulang halaman", true);
           else updateSyncBadge("Gagal sinkron (cek koneksi)", true);
         }
 
-        async function pushCloud() {
-          if (!SYNC_ENABLED) return setCloudBadge("off");
-          if (cloudPushing) {
-            cloudPushQueued = true;
-            return;
-          }
-          cloudPushing = true;
+        async function pushState(pass) {
           setCloudBadge("busy");
-          try {
-            const res = await fetch(cloudUrl(), {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(state),
-            });
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            setCloudBadge("ok");
-          } catch (_e) {
-            setCloudBadge("fail");
-          } finally {
-            cloudPushing = false;
-            if (cloudPushQueued) {
-              cloudPushQueued = false;
-              pushCloud();
-            }
-          }
-        }
-
-        function scheduleCloudPush() {
-          if (!SYNC_ENABLED) return;
-          clearTimeout(cloudPushTimer);
-          cloudPushTimer = setTimeout(pushCloud, 700);
+          const pack = await encryptState(pass);
+          const res = await fetch(SYNC_URL, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(pack),
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          setCloudBadge("ok");
         }
 
         // Versi terbaru (updatedAt) yang menang, di kedua arah
-        async function syncFromCloud() {
+        async function syncOnce() {
           if (!SYNC_ENABLED) return setCloudBadge("off");
-          if (!state.syncId && !state.hasSaved) return;
+          const pass = getSyncPass(true);
+          if (!pass) return setCloudBadge("nopass");
           setCloudBadge("busy");
           try {
-            const res = await fetch(cloudUrl(), { cache: "no-store" });
+            const res = await fetch(SYNC_URL, { cache: "no-store" });
             if (!res.ok) throw new Error("HTTP " + res.status);
             const remote = await res.json();
-            const hasRemote = Boolean(remote && remote.months);
-            const tRemote = hasRemote
-              ? Date.parse(remote.updatedAt || 0) || 0
-              : 0;
+            let remoteState = null;
+            let tRemote = 0;
+            if (remote && remote.ct) {
+              try {
+                remoteState = normalizeState(await decryptState(remote, pass));
+              } catch (_e) {
+                // Kata sandi salah: jangan timpa data di cloud
+                cryptoKeyCache = null;
+                try {
+                  localStorage.removeItem(PASS_KEY);
+                } catch (_e2) {}
+                return setCloudBadge("badpass");
+              }
+              tRemote = Date.parse(remote.updatedAt || 0) || 0;
+            }
             const tLocal = state.hasSaved
               ? Date.parse(state.updatedAt || 0) || 0
               : 0;
-            if (hasRemote && tRemote > tLocal) {
-              const syncId = state.syncId;
-              state = normalizeState(remote);
-              state.syncId = syncId;
+            if (remoteState && tRemote > tLocal) {
+              state = remoteState;
               saveLocalOnly();
               renderAll();
               setCloudBadge("ok");
             } else if (state.hasSaved && tLocal > tRemote) {
-              await pushCloud();
+              await pushState(pass);
             } else {
               setCloudBadge("ok");
             }
@@ -1476,12 +1534,31 @@
           }
         }
 
-        let state = pickLatestState();
-        const urlSyncId = sanitizeSyncId(
-          new URLSearchParams(window.location.search).get("k"),
-        );
-        if (urlSyncId) state.syncId = urlSyncId;
+        // Satu sinkronisasi berjalan dalam satu waktu; permintaan lain diantre
+        async function syncCloud() {
+          if (syncRunning) {
+            syncQueued = true;
+            return;
+          }
+          syncRunning = true;
+          try {
+            await syncOnce();
+          } finally {
+            syncRunning = false;
+            if (syncQueued) {
+              syncQueued = false;
+              syncCloud();
+            }
+          }
+        }
 
+        function scheduleCloudPush() {
+          if (!SYNC_ENABLED) return;
+          clearTimeout(syncTimer);
+          syncTimer = setTimeout(syncCloud, 700);
+        }
+
+        let state = pickLatestState();
         const undoStack = [];
         const MAX_UNDO = 40;
         let activeRowFilter = "ALL";
@@ -1518,7 +1595,6 @@
         function persistState(markSyncing) {
           state.hasSaved = true;
           state.updatedAt = new Date().toISOString();
-          ensureSyncId();
           saveLocalOnly();
           scheduleCloudPush();
           updateSyncBadge(markSyncing ? "Menyimpan..." : "Tersimpan", false);
@@ -2010,11 +2086,9 @@
         // Copy Sync Link
         document.getElementById("copySyncBtn").addEventListener("click", () => {
           persistState(false);
-          const url =
-            window.location.origin +
-            window.location.pathname +
-            "?k=" +
-            ensureSyncId();
+          const url = (window.location.origin + window.location.pathname)
+            .replace(/index\.html$/, "")
+            .replace(/\/$/, "");
           try {
             if (navigator.clipboard && navigator.clipboard.writeText) {
               navigator.clipboard.writeText(url).catch(() => {});
@@ -2128,18 +2202,18 @@
 
         document
           .getElementById("pullRemoteBtn")
-          .addEventListener("click", syncFromCloud);
+          .addEventListener("click", syncCloud);
         document
           .getElementById("pushRemoteBtn")
-          .addEventListener("click", pushCloud);
+          .addEventListener("click", syncCloud);
 
         renderAll();
 
-        syncFromCloud();
+        syncCloud();
         document.addEventListener("visibilitychange", () => {
-          if (document.visibilityState === "visible") syncFromCloud();
+          if (document.visibilityState === "visible") syncCloud();
         });
-        window.addEventListener("online", syncFromCloud);
+        window.addEventListener("online", () => syncCloud());
       })();
     </script>
   </body>
