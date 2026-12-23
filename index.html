@@ -1,9 +1,37 @@
 <!doctype html>
+<!--
+  BUKU KAS SHIFT: PANDUAN SINKRONISASI KE GOOGLE SHEETS
+
+  1. Buat Google Sheet baru. Buka menu Extensions (Ekstensi), pilih Apps Script.
+     Hapus kode yang ada, lalu tempel isi file Code.gs. Klik Save.
+
+  2. Klik Deploy → New deployment → pilih Web app.
+     Execute as: Me. Who has access: Anyone. Klik Deploy.
+     Saat diminta izin, pilih akun Google Anda. Jika muncul peringatan,
+     pilih Advanced → Go to (tidak aman) lalu Allow.
+     Salin URL yang berakhiran /exec.
+
+  3. URL itu sudah terpasang di konstanta SHEET_URL di dalam script.
+     Jika membuat deployment baru, ganti URL di SHEET_URL dengan URL /exec yang baru.
+
+  4. Upload file ini sebagai index.html ke repo GitHub estimasigaji (GitHub Pages).
+
+  5. Link untuk dibagikan: https://ahmadwahyuummam.github.io/estimasigaji
+
+  Data disimpan di sheet "Data" dalam bentuk terenkripsi. Kata sandi sinkronisasi
+  diminta sekali di tiap perangkat. Pakai kata sandi yang sama di semua perangkat.
+  Jika lupa, data di sheet tidak bisa dibuka lagi.
+
+  Jika Code.gs diubah, lakukan Deploy → Manage deployments → Edit → New version → Deploy.
+
+  Status: Tersinkron, Menyinkron..., Cloud belum diatur, Belum ada kata sandi,
+  Kata sandi salah (muat ulang halaman), Gagal sinkron (cek koneksi dan deployment).
+-->
 <html lang="id" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Estimasi Shift &amp; Gapok</title>
+    <title>Buku Kas Shift &amp; Kompensasi — Des 2026 s/d Mar 2029</title>
     <meta name="theme-color" content="#0b0f14" />
 
     <!-- Inline SVG Favicon (crisp across desktop/laptop/tablet/mobile) -->
@@ -679,7 +707,7 @@
             </svg>
           </div>
           <div>
-            <div class="brand-title">Estimasi Gaji</div>
+            <div class="brand-title">Buku Kas Shift &amp; Kompensasi</div>
             <div class="brand-sub">Kalender aktif: Des 2026 – Mar 2029</div>
           </div>
         </div>
@@ -814,7 +842,8 @@
               >)
             </div>
             <div class="card-sub">
-              Isi Gaji Pokok, Bonus, dan AIA
+              Isi Gaji Pokok, Bonus, dan AIA — otomatis tersimpan &amp;
+              terjumlahkan
             </div>
           </div>
         </div>
@@ -1012,28 +1041,15 @@
               Sinkronisasi Lintas Perangkat &amp; Backup
             </div>
             <div class="card-sub">
-              Opsional: hubungkan endpoint JSON REST (updatedAt terbaru yang
-              menang)
+              Sinkron otomatis lewat cloud. Versi terbaru yang dipakai.
             </div>
           </div>
           <button id="closeSyncBtn" class="btn">Tutup</button>
         </div>
         <div class="drawer-body">
-          <div class="field">
-            <label for="remoteUrlInput"
-              >Endpoint JSON URL (opsional, mis. Firebase RTDB
-              <code>.../shift.json</code>)</label
-            >
-            <input
-              id="remoteUrlInput"
-              type="url"
-              placeholder="https://example.firebaseio.com/buku-kas.json"
-            />
-          </div>
           <div style="display: flex; flex-wrap: wrap; gap: 8px">
-            <button id="pullRemoteBtn" class="btn">Pull Terbaru</button>
-            <button id="pushRemoteBtn" class="btn btn-emerald">
-              Push Sekarang
+            <button id="syncNowBtn" class="btn btn-emerald">
+              Sinkron Sekarang
             </button>
             <button id="exportJsonBtn" class="btn">Export JSON</button>
             <button id="importJsonBtn" class="btn">Import JSON</button>
@@ -1058,11 +1074,11 @@
         const MAX_YM = { year: 2029, month: 3 };
         const STORAGE_KEY = "buku_kas_shift_v1";
 
-        // === SINKRONISASI CLOUD ===
-        // Ganti dengan URL Firebase Realtime Database milikmu (diakhiri .json)
-        const SYNC_URL =
-          "https://GANTI-DENGAN-PROYEKMU.firebaseio.com/estimasigaji.json";
-        const SYNC_ENABLED = !SYNC_URL.includes("GANTI-DENGAN");
+        // === SINKRONISASI KE GOOGLE SHEETS ===
+        // Ganti dengan URL Web App dari Apps Script (berakhiran /exec)
+        const SHEET_URL =
+          "https://script.google.com/macros/s/AKfycbxlCtYRYPm_nKb3RyFMBHbhWxHksRtoSsgk2txRZnNh4uvF3VvA1SG7IdTh1BLQ6DGT/exec";
+        const SYNC_ENABLED = !SHEET_URL.includes("GANTI-DENGAN");
         const PASS_KEY = "buku_kas_shift_pass_v1";
         const SALT_TEXT = "buku-kas-shift-salt-v1";
         const INITIAL_FOOTER_TEXT = "last update : 23/12/2026, 14.26.31";
@@ -1227,18 +1243,6 @@
           return `last update : ${dd}/${mm}/${yyyy}, ${hh}.${min}.${ss}`;
         }
 
-        function encodeStateHash(st) {
-          const json = JSON.stringify(st);
-          const bytes = new TextEncoder().encode(json);
-          let bin = "";
-          for (let i = 0; i < bytes.length; i++)
-            bin += String.fromCharCode(bytes[i]);
-          return (
-            "#state=" +
-            btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
-          );
-        }
-
         function decodeStateHash() {
           const h = window.location.hash || "";
           if (!h.startsWith("#state=")) return null;
@@ -1273,7 +1277,6 @@
         function createInitialState() {
           return {
             activeMonth: "2026-12",
-            remoteUrl: "",
             fontScale: 1,
             hasSaved: false,
             updatedAt: "",
@@ -1327,7 +1330,6 @@
 
           return {
             activeMonth,
-            remoteUrl: typeof st.remoteUrl === "string" ? st.remoteUrl : "",
             fontScale,
             hasSaved: Boolean(st.hasSaved || st.updatedAt),
             updatedAt: typeof st.updatedAt === "string" ? st.updatedAt : "",
@@ -1478,15 +1480,23 @@
           else updateSyncBadge("Gagal sinkron (cek koneksi)", true);
         }
 
+        // Kirim permintaan ke Apps Script. Header text/plain menghindari preflight CORS.
+        async function callSheet(body) {
+          const res = await fetch(SHEET_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(body),
+          });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+          if (data && data.error) throw new Error(data.error);
+          return data;
+        }
+
         async function pushState(pass) {
           setCloudBadge("busy");
           const pack = await encryptState(pass);
-          const res = await fetch(SYNC_URL, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(pack),
-          });
-          if (!res.ok) throw new Error("HTTP " + res.status);
+          await callSheet({ action: "write", pack: pack });
           setCloudBadge("ok");
         }
 
@@ -1497,9 +1507,7 @@
           if (!pass) return setCloudBadge("nopass");
           setCloudBadge("busy");
           try {
-            const res = await fetch(SYNC_URL, { cache: "no-store" });
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            const remote = await res.json();
+            const remote = await callSheet({ action: "read" });
             let remoteState = null;
             let tRemote = 0;
             if (remote && remote.ct) {
@@ -2107,10 +2115,8 @@
         // Drawer Sync / Backup
         const drawer = document.getElementById("syncDrawer");
         const jsonArea = document.getElementById("jsonArea");
-        const remoteInput = document.getElementById("remoteUrlInput");
 
         document.getElementById("openSyncBtn").addEventListener("click", () => {
-          remoteInput.value = state.remoteUrl || "";
           jsonArea.value = JSON.stringify(state, null, 2);
           drawer.classList.add("open");
         });
@@ -2120,11 +2126,6 @@
           .addEventListener("click", () => {
             drawer.classList.remove("open");
           });
-
-        remoteInput.addEventListener("change", () => {
-          state.remoteUrl = remoteInput.value.trim();
-          persistState(true);
-        });
 
         document
           .getElementById("exportJsonBtn")
@@ -2150,60 +2151,8 @@
             }
           });
 
-        async function pullRemote() {
-          const url = (state.remoteUrl || remoteInput.value || "").trim();
-          if (!url) return showToast("Isi Endpoint JSON URL terlebih dahulu");
-          updateSyncBadge("Mengambil...", true);
-          try {
-            const res = await fetch(url, { cache: "no-store" });
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            const remote = await res.json();
-            if (remote && remote.months) {
-              const tRemote = Date.parse(remote.updatedAt || 0) || 0;
-              const tLocal = Date.parse(state.updatedAt || 0) || 0;
-              if (tRemote >= tLocal) {
-                pushUndoSnapshot();
-                state = normalizeState(remote);
-                persistState(false);
-                renderAll();
-                jsonArea.value = JSON.stringify(state, null, 2);
-                showToast("Data terbaru berhasil ditarik");
-              } else {
-                updateSyncBadge("Tersimpan", false);
-                showToast("Data lokal lebih baru");
-              }
-            }
-          } catch (_e) {
-            updateSyncBadge("Gagal pull", true);
-            showToast("Gagal mengambil data remote");
-          }
-        }
-
-        async function pushRemote() {
-          const url = (state.remoteUrl || remoteInput.value || "").trim();
-          if (!url) return showToast("Isi Endpoint JSON URL terlebih dahulu");
-          state.remoteUrl = url;
-          persistState(true);
-          try {
-            const res = await fetch(url, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(state),
-            });
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            updateSyncBadge("Tersinkron", false);
-            showToast("Berhasil push ke endpoint");
-          } catch (_e) {
-            updateSyncBadge("Gagal push", true);
-            showToast("Gagal push ke endpoint");
-          }
-        }
-
         document
-          .getElementById("pullRemoteBtn")
-          .addEventListener("click", syncCloud);
-        document
-          .getElementById("pushRemoteBtn")
+          .getElementById("syncNowBtn")
           .addEventListener("click", syncCloud);
 
         renderAll();
