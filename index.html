@@ -2,30 +2,23 @@
 <!--
   BUKU KAS SHIFT: PANDUAN SINKRONISASI KE GOOGLE SHEETS
 
-  1. Buat Google Sheet baru. Buka menu Extensions (Ekstensi), pilih Apps Script.
-     Hapus kode yang ada, lalu tempel isi file Code.gs. Klik Save.
+  1. Google Sheet dan Apps Script (Code.gs) sudah dibuat. URL Web App /exec
+     sudah terpasang di konstanta SHEET_URL. Jika membuat deployment baru, ganti URL itu.
 
-  2. Klik Deploy → New deployment → pilih Web app.
-     Execute as: Me. Who has access: Anyone. Klik Deploy.
-     Saat diminta izin, pilih akun Google Anda. Jika muncul peringatan,
-     pilih Advanced → Go to (tidak aman) lalu Allow.
-     Salin URL yang berakhiran /exec.
+  2. Kata sandi enkripsi ada di konstanta SYNC_PASSPHRASE. Halaman tidak meminta
+     kata sandi lagi. Data di sheet dienkripsi dengan kata sandi ini.
+     Jika data di sheet dibuat dengan kata sandi lain, hapus isi baris 2 dan seterusnya
+     di tab Data (baris 1 tetap) sebelum sinkron.
 
-  3. URL itu sudah terpasang di konstanta SHEET_URL di dalam script.
-     Jika membuat deployment baru, ganti URL di SHEET_URL dengan URL /exec yang baru.
+  3. Upload file ini sebagai index.html ke repo GitHub estimasigaji (GitHub Pages).
 
-  4. Upload file ini sebagai index.html ke repo GitHub estimasigaji (GitHub Pages).
+  4. Link untuk dibagikan: https://ahmadwahyuummam.github.io/estimasigaji
 
-  5. Link untuk dibagikan: https://ahmadwahyuummam.github.io/estimasigaji
-
-  Data disimpan di sheet "Data" dalam bentuk terenkripsi. Kata sandi sinkronisasi
-  diminta sekali di tiap perangkat. Pakai kata sandi yang sama di semua perangkat.
-  Jika lupa, data di sheet tidak bisa dibuka lagi.
-
-  Jika Code.gs diubah, lakukan Deploy → Manage deployments → Edit → New version → Deploy.
+  PERINGATAN: kode halaman bersifat publik. Siapa pun yang membuka kode halaman
+  (klik kanan, View page source) bisa melihat kata sandi ini dan membaca data di sheet.
 
   Status: Tersinkron, Menyinkron..., Cloud belum diatur, Belum ada kata sandi,
-  Kata sandi salah (muat ulang halaman), Gagal sinkron (cek koneksi dan deployment).
+  Kata sandi tidak cocok dengan data di sheet, Gagal sinkron (cek koneksi dan deployment).
 -->
 <html lang="id" class="dark">
   <head>
@@ -1079,7 +1072,9 @@
         const SHEET_URL =
           "https://script.google.com/macros/s/AKfycbxlCtYRYPm_nKb3RyFMBHbhWxHksRtoSsgk2txRZnNh4uvF3VvA1SG7IdTh1BLQ6DGT/exec";
         const SYNC_ENABLED = !SHEET_URL.includes("GANTI-DENGAN");
-        const PASS_KEY = "buku_kas_shift_pass_v1";
+        // Kata sandi untuk mengenkripsi data sebelum dikirim ke Google Sheets.
+        // Harus sama dengan kata sandi data yang sudah ada di sheet.
+        const SYNC_PASSPHRASE = "318_WahyuAhmad";
         const SALT_TEXT = "buku-kas-shift-salt-v1";
         const INITIAL_FOOTER_TEXT = "last update : 23/12/2026, 14.26.31";
         const SHIFT_OPTIONS = [
@@ -1371,7 +1366,6 @@
         let syncTimer = null;
         let syncRunning = false;
         let syncQueued = false;
-        let passAsked = false;
         let cryptoKeyCache = null;
         let cryptoKeyPass = "";
 
@@ -1393,26 +1387,6 @@
           const bytes = new Uint8Array(bin.length);
           for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
           return bytes;
-        }
-
-        function getSyncPass(ask) {
-          let pass = "";
-          try {
-            pass = localStorage.getItem(PASS_KEY) || "";
-          } catch (_e) {}
-          if (pass || !ask || passAsked) return pass;
-          passAsked = true;
-          const input = window.prompt(
-            "Kata sandi sinkronisasi (minimal 6 karakter). Pakai kata sandi yang sama di semua perangkat:",
-            "",
-          );
-          if (input && input.length >= 6) {
-            pass = input;
-            try {
-              localStorage.setItem(PASS_KEY, pass);
-            } catch (_e) {}
-          }
-          return pass;
         }
 
         async function getCryptoKey(pass) {
@@ -1476,7 +1450,7 @@
           else if (kind === "nopass")
             updateSyncBadge("Belum ada kata sandi", true);
           else if (kind === "badpass")
-            updateSyncBadge("Kata sandi salah, muat ulang halaman", true);
+            updateSyncBadge("Kata sandi tidak cocok dengan data di sheet", true);
           else updateSyncBadge("Gagal sinkron (cek koneksi)", true);
         }
 
@@ -1503,7 +1477,7 @@
         // Versi terbaru (updatedAt) yang menang, di kedua arah
         async function syncOnce() {
           if (!SYNC_ENABLED) return setCloudBadge("off");
-          const pass = getSyncPass(true);
+          const pass = SYNC_PASSPHRASE;
           if (!pass) return setCloudBadge("nopass");
           setCloudBadge("busy");
           try {
@@ -1514,11 +1488,8 @@
               try {
                 remoteState = normalizeState(await decryptState(remote, pass));
               } catch (_e) {
-                // Kata sandi salah: jangan timpa data di cloud
+                // Kata sandi tidak cocok: jangan timpa data di sheet
                 cryptoKeyCache = null;
-                try {
-                  localStorage.removeItem(PASS_KEY);
-                } catch (_e2) {}
                 return setCloudBadge("badpass");
               }
               tRemote = Date.parse(remote.updatedAt || 0) || 0;
