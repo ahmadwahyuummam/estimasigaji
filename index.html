@@ -1,0 +1,2026 @@
+<!doctype html>
+<html lang="id" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Buku Kas Shift &amp; Kompensasi — Des 2026 s/d Mar 2029</title>
+    <meta name="theme-color" content="#0b0f14" />
+
+    <!-- Inline SVG Favicon (crisp across desktop/laptop/tablet/mobile) -->
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f14'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%23232c38' stroke-width='2'/%3E%3Cpath d='M16 22h32M16 32h22M16 42h28' stroke='%2310b981' stroke-width='3.5' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='42' r='6' fill='%23f59e0b'/%3E%3C/svg%3E"
+    />
+
+    <!-- Dynamic PWA Manifest via Data URI -->
+    <link
+      rel="manifest"
+      href="data:application/manifest+json,%7B%22name%22%3A%22Buku%20Kas%20Shift%22%2C%22short_name%22%3A%22ShiftLedger%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b0f14%22%2C%22theme_color%22%3A%22%230b0f14%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data:image/svg+xml,%253Csvg%2520xmlns%3D%27http://www.w3.org/2000/svg%27%2520viewBox%3D%270%25200%252064%252064%27%253E%253Crect%2520width%3D%2764%27%2520height%3D%2764%27%2520rx%3D%2714%27%2520fill%3D%27%25230b0f14%27/%253E%253Cpath%2520d%3D%27M16%252022h32M16%252032h22M16%252042h28%27%2520stroke%3D%27%252310b981%27%2520stroke-width%3D%273.5%27%2520stroke-linecap%3D%27round%27/%253E%253Ccircle%2520cx%3D%2746%2520cy%3D%2742%27%2520r%3D%276%27%2520fill%3D%27%2523f59e0b%27/%253E%253C/svg%27%2C%22sizes%3D%22192x192%22%2C%22type%3D%22image/svg+xml%22%7D%5D%7D"
+    />
+
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --surface: #111720;
+        --surface-2: #161e2a;
+        --border: #232d3b;
+        --border-subtle: #1b232e;
+        --text: #eef3f9;
+        --muted: #9fb0c4;
+        --emerald: #10b981;
+        --emerald-soft: rgba(16, 185, 129, 0.14);
+        --amber: #f59e0b;
+        --amber-soft: rgba(245, 158, 11, 0.14);
+        --sky: #38bdf8;
+        --radius: 12px;
+        --font-scale: 1;
+        --font-sans:
+          ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+        --font-mono:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        font-size: calc(15px * var(--font-scale));
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+
+      .mono {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Sticky Header */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(11, 15, 20, 0.94);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--border);
+      }
+      .topbar-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 12px 16px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .brand-mark {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      .brand-title {
+        font-weight: 600;
+        font-size: 1rem;
+        letter-spacing: -0.01em;
+      }
+      .brand-sub {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .month-stepper {
+        display: flex;
+        align-items: center;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        overflow: hidden;
+      }
+      .month-stepper button {
+        background: transparent;
+        border: 0;
+        color: var(--text);
+        padding: 9px 13px;
+        min-height: 38px;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+      .month-stepper button:hover:not(:disabled) {
+        background: var(--surface-2);
+      }
+      .month-stepper button:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+      .month-stepper select {
+        background: transparent;
+        border: 0;
+        border-left: 1px solid var(--border-subtle);
+        border-right: 1px solid var(--border-subtle);
+        color: var(--text);
+        padding: 9px 12px;
+        min-height: 38px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        outline: none;
+      }
+
+      .font-scale-group {
+        display: inline-flex;
+        align-items: center;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        overflow: hidden;
+      }
+      .font-scale-btn {
+        background: transparent;
+        border: 0;
+        border-right: 1px solid var(--border-subtle);
+        color: var(--muted);
+        padding: 8px 10px;
+        min-height: 38px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .font-scale-btn:last-child {
+        border-right: 0;
+      }
+      .font-scale-btn.active {
+        background: var(--emerald-soft);
+        color: #6ee7b7;
+      }
+
+      .btn {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 9px;
+        padding: 8px 13px;
+        min-height: 38px;
+        font-size: 0.86rem;
+        font-weight: 500;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .btn:hover:not(:disabled) {
+        border-color: #3d506a;
+        background: var(--surface-2);
+      }
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+      .btn-emerald {
+        border-color: rgba(16, 185, 129, 0.5);
+        background: var(--emerald-soft);
+        color: #6ee7b7;
+      }
+
+      .sync-status {
+        font-size: 0.8rem;
+        color: var(--muted);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 4px;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--emerald);
+      }
+      .dot.warn {
+        background: var(--amber);
+      }
+
+      /* Layout */
+      .container {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      /* Rules Bar */
+      .rules-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        align-items: center;
+        padding: 11px 14px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+      .rule-pill {
+        padding: 4px 9px;
+        border-radius: 7px;
+        background: var(--surface-2);
+        border: 1px solid var(--border-subtle);
+        color: var(--text);
+        white-space: nowrap;
+      }
+      .rule-pill strong {
+        color: var(--emerald);
+        font-weight: 600;
+      }
+      .rule-pill.amber strong {
+        color: var(--amber);
+      }
+
+      /* KPI Strip */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+      @media (min-width: 768px) {
+        .kpi-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      .kpi {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 15px;
+      }
+      .kpi-label {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      .kpi-value {
+        font-size: 1.35rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+      .kpi-value.emerald {
+        color: #34d399;
+      }
+      .kpi-value.amber {
+        color: #fbbf24;
+      }
+      .kpi-meta {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      /* Compensation Table */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow: hidden;
+      }
+      .card-head {
+        padding: 13px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .card-title {
+        font-size: 1rem;
+        font-weight: 600;
+      }
+      .card-sub {
+        font-size: 0.82rem;
+        color: var(--muted);
+      }
+
+      .comp-grid {
+        display: grid;
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 12px;
+        padding: 14px 16px;
+      }
+      @media (min-width: 640px) {
+        .comp-grid {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      .field label {
+        display: block;
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .field input {
+        width: 100%;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--text);
+        padding: 10px 12px;
+        min-height: 42px;
+        font-size: 0.96rem;
+        outline: none;
+      }
+      .field input:focus {
+        border-color: var(--emerald);
+      }
+      .total-box {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 10px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .total-box span {
+        font-size: 0.78rem;
+        color: var(--muted);
+      }
+      .total-box strong {
+        font-size: 1.12rem;
+        color: #34d399;
+      }
+
+      /* Charts Row */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      @media (min-width: 960px) {
+        .charts-grid {
+          grid-template-columns: 350px 1fr;
+        }
+      }
+      .chart-body {
+        padding: 14px 16px;
+      }
+      svg.chart {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+
+      /* Ledger Table */
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      table.ledger {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 520px;
+      }
+      table.ledger th {
+        text-align: left;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        padding: 11px 14px;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface-2);
+        position: sticky;
+        top: 0;
+      }
+      table.ledger td {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border-subtle);
+        vertical-align: middle;
+        font-size: 0.94rem;
+      }
+      table.ledger tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+      table.ledger tr.weekend td:first-child {
+        color: var(--amber);
+        font-weight: 600;
+      }
+
+      /* Compact filter-style shift dropdown selector */
+      .shift-filter-wrap {
+        position: relative;
+        display: inline-block;
+      }
+      .shift-filter-btn {
+        background: var(--surface-2);
+        border: 1px solid var(--border);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 7px 12px;
+        min-height: 38px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 136px;
+        justify-content: space-between;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+      .shift-filter-btn:hover,
+      .shift-filter-btn[aria-expanded="true"] {
+        border-color: var(--emerald);
+        background: rgba(16, 185, 129, 0.09);
+      }
+      .shift-badge {
+        padding: 2px 7px;
+        border-radius: 6px;
+        font-size: 0.82rem;
+        background: var(--emerald-soft);
+        color: #6ee7b7;
+        border: 1px solid rgba(16, 185, 129, 0.35);
+      }
+      .shift-badge.off {
+        background: rgba(148, 163, 184, 0.12);
+        color: var(--muted);
+        border-color: var(--border-subtle);
+      }
+      .shift-badge.overtime {
+        background: var(--amber-soft);
+        color: #fcd34d;
+        border-color: rgba(245, 158, 11, 0.45);
+      }
+      .shift-popover {
+        position: fixed;
+        z-index: 70;
+        width: 248px;
+        background: #0f1620;
+        border: 1px solid #33455c;
+        border-radius: 12px;
+        padding: 10px;
+        box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6);
+        display: none;
+      }
+      .shift-popover.open {
+        display: block;
+      }
+      .shift-popover-head {
+        font-size: 0.74rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        padding: 2px 4px 7px;
+        border-bottom: 1px solid var(--border-subtle);
+        margin-bottom: 8px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .shift-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+      }
+      .shift-opt {
+        background: var(--surface-2);
+        border: 1px solid var(--border-subtle);
+        color: var(--text);
+        border-radius: 7px;
+        padding: 7px 4px;
+        min-height: 36px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        cursor: pointer;
+        text-align: center;
+      }
+      .shift-opt.wide {
+        grid-column: span 2;
+      }
+      .shift-opt:hover {
+        border-color: #546d8f;
+      }
+      .shift-opt.active {
+        background: var(--emerald-soft);
+        border-color: rgba(16, 185, 129, 0.65);
+        color: #6ee7b7;
+        font-weight: 700;
+      }
+      .shift-opt.overtime.active {
+        background: var(--amber-soft);
+        border-color: rgba(245, 158, 11, 0.75);
+        color: #fcd34d;
+      }
+
+      .table-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--border-subtle);
+        background: rgba(22, 30, 42, 0.45);
+      }
+      .filter-chips {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      .filter-chip {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        color: var(--muted);
+        border-radius: 999px;
+        padding: 5px 12px;
+        min-height: 32px;
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+      .filter-chip.active {
+        background: var(--emerald-soft);
+        border-color: rgba(16, 185, 129, 0.55);
+        color: #6ee7b7;
+        font-weight: 600;
+      }
+
+      .action-row {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+      }
+
+      /* Drawer / Modal */
+      .drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.65);
+        z-index: 60;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .drawer-backdrop.open {
+        display: flex;
+      }
+      .drawer {
+        width: 100%;
+        max-width: 620px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+      }
+      .drawer-body {
+        padding: 16px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      textarea.json-box {
+        width: 100%;
+        min-height: 140px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        color: var(--text);
+        padding: 10px;
+        font-size: 0.82rem;
+        font-family: var(--font-mono);
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 18px;
+        right: 18px;
+        z-index: 80;
+        background: var(--surface-2);
+        border: 1px solid var(--emerald);
+        color: var(--text);
+        padding: 10px 14px;
+        border-radius: 9px;
+        font-size: 0.86rem;
+        opacity: 0;
+        transform: translateY(8px);
+        transition:
+          opacity 0.2s,
+          transform 0.2s;
+        pointer-events: none;
+      }
+      .toast.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .footer {
+        max-width: 1280px;
+        margin: 0 auto 28px;
+        padding: 0 16px;
+        font-size: 0.82rem;
+        color: var(--muted);
+        display: flex;
+        justify-content: flex-end;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 7h16M4 12h11M4 17h13"
+                stroke="#10b981"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+              <circle cx="19" cy="17" r="2.8" fill="#f59e0b" />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">Buku Kas Shift &amp; Kompensasi</div>
+            <div class="brand-sub">Kalender aktif: Des 2026 – Mar 2029</div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="month-stepper">
+            <button
+              id="prevMonthBtn"
+              title="Bulan sebelumnya"
+              aria-label="Bulan sebelumnya"
+            >
+              ‹
+            </button>
+            <select id="monthSelect" aria-label="Pilih bulan"></select>
+            <button
+              id="nextMonthBtn"
+              title="Bulan berikutnya"
+              aria-label="Bulan berikutnya"
+            >
+              ›
+            </button>
+          </div>
+
+          <div class="font-scale-group" role="group" aria-label="Ukuran teks">
+            <button
+              type="button"
+              class="font-scale-btn"
+              data-scale="0.92"
+              title="Teks kecil"
+            >
+              A-
+            </button>
+            <button
+              type="button"
+              class="font-scale-btn active"
+              data-scale="1"
+              title="Teks normal"
+            >
+              A
+            </button>
+            <button
+              type="button"
+              class="font-scale-btn"
+              data-scale="1.15"
+              title="Teks besar"
+            >
+              A+
+            </button>
+          </div>
+
+          <button
+            id="copySyncBtn"
+            class="btn btn-emerald"
+            title="Salin link sinkronisasi lintas perangkat"
+          >
+            Salin Link Sync
+          </button>
+          <button
+            id="openSyncBtn"
+            class="btn"
+            title="Pengaturan Sync &amp; Backup JSON"
+          >
+            Sync / Backup
+          </button>
+
+          <div class="sync-status" id="syncStatus">
+            <span class="dot" id="syncDot"></span>
+            <span id="syncText">Tersimpan</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- Aturan Tarif -->
+      <section class="rules-bar" aria-label="Aturan tarif shift">
+        <span>Aturan:</span>
+        <span class="rule-pill"><strong>Off / S8</strong> = Rp 0</span>
+        <span class="rule-pill"
+          ><strong>S6–S12</strong> (kec. S8, Sen–Min) = Rp 50.000</span
+        >
+        <span class="rule-pill"
+          ><strong>S13, S15, S16</strong> (Sen–Jum) = Rp 50.000</span
+        >
+        <span class="rule-pill amber"
+          ><strong>S13</strong> (Sab/Min) = Rp 60.000</span
+        >
+        <span class="rule-pill amber"
+          ><strong>S15 &amp; S16</strong> (Sab/Min) = Rp 65.000</span
+        >
+        <span class="rule-pill"
+          ><strong>S20–S21</strong> (Sen–Jum) = Rp 75.000</span
+        >
+        <span class="rule-pill amber"
+          ><strong>S20–S21</strong> (Sab/Min) = Rp 85.000</span
+        >
+        <span class="rule-pill amber"
+          ><strong>Over Time</strong> = Rp 370.000</span
+        >
+      </section>
+
+      <!-- KPI Strip -->
+      <section class="kpi-grid" aria-label="Ringkasan bulan">
+        <div class="kpi">
+          <div class="kpi-label">Total Shift Fee (Bulan Ini)</div>
+          <div class="kpi-value emerald mono" id="kpiShiftFee">Rp 0</div>
+          <div class="kpi-meta" id="kpiShiftCount">0 hari shift berbayar</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Total Kompensasi (Bulan Ini)</div>
+          <div class="kpi-value mono" id="kpiTakeHome">Rp 0</div>
+          <div class="kpi-meta">Shift Fee + Gaji Pokok + Bonus + AIA</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Kumulatif Shift (Des 2026–Mar 2029)</div>
+          <div class="kpi-value amber mono" id="kpiRangeShift">Rp 0</div>
+          <div class="kpi-meta" id="kpiRangeMonths">0 bulan tercatat</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Kumulatif Total (Seluruh Rentang)</div>
+          <div class="kpi-value mono" id="kpiRangeTotal">Rp 0</div>
+          <div class="kpi-meta">Termasuk kompensasi bulanan</div>
+        </div>
+      </section>
+
+      <!-- Tabel Kompensasi Bulanan -->
+      <section class="card" aria-label="Kompensasi bulanan">
+        <div class="card-head">
+          <div>
+            <div class="card-title">
+              Kompensasi Bulanan (<span id="compMonthLabel">Desember 2026</span
+              >)
+            </div>
+            <div class="card-sub">
+              Isi Gaji Pokok, Bonus, dan AIA — otomatis tersimpan &amp;
+              terjumlahkan
+            </div>
+          </div>
+        </div>
+        <div class="comp-grid">
+          <div class="field">
+            <label for="gajiPokokInput">Gaji Pokok (IDR)</label>
+            <input
+              id="gajiPokokInput"
+              type="number"
+              min="0"
+              step="1000"
+              class="mono"
+              placeholder="0"
+            />
+          </div>
+          <div class="field">
+            <label for="bonusInput">Bonus (IDR)</label>
+            <input
+              id="bonusInput"
+              type="number"
+              min="0"
+              step="1000"
+              class="mono"
+              placeholder="0"
+            />
+          </div>
+          <div class="field">
+            <label for="aiaInput">AIA (IDR)</label>
+            <input
+              id="aiaInput"
+              type="number"
+              min="0"
+              step="1000"
+              class="mono"
+              placeholder="0"
+            />
+          </div>
+          <div class="total-box">
+            <span>Total Kompensasi Bulan Ini</span>
+            <strong class="mono" id="compTotalDisplay">Rp 0</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Diagram SVG -->
+      <section class="charts-grid" aria-label="Diagram komposisi dan harian">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Komposisi Pendapatan</div>
+              <div class="card-sub">Proporsi bulan aktif</div>
+            </div>
+          </div>
+          <div class="chart-body">
+            <svg
+              id="donutChart"
+              class="chart"
+              viewBox="0 0 300 210"
+              role="img"
+              aria-label="Diagram donat komposisi pendapatan"
+            ></svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Grafik Shift Fee Harian</div>
+              <div class="card-sub">Nominal otomatis per tanggal (Rp)</div>
+            </div>
+          </div>
+          <div class="chart-body">
+            <svg
+              id="barChart"
+              class="chart"
+              viewBox="0 0 760 210"
+              role="img"
+              aria-label="Grafik batang shift fee harian"
+            ></svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tabel Jadwal Harian -->
+      <section class="card" aria-label="Jadwal shift harian">
+        <div class="card-head">
+          <div>
+            <div class="card-title">
+              Jadwal &amp; Nominal Shift (<span id="ledgerMonthLabel"
+                >Desember 2026</span
+              >)
+            </div>
+            <div class="card-sub" id="ledgerMonthNote">
+              notes: shift desember ini terakumulasi dengan gaji Januari
+            </div>
+          </div>
+          <div class="action-row">
+            <button
+              id="undoBtn"
+              class="btn"
+              title="Undo perubahan terakhir (Ctrl/Cmd+Z)"
+              disabled
+            >
+              Undo
+            </button>
+            <button
+              id="saveBtn"
+              class="btn btn-emerald"
+              title="Simpan sekarang ke penyimpanan lokal &amp; URL hash"
+            >
+              Save
+            </button>
+            <button
+              id="resetMonthBtn"
+              class="btn"
+              title="Kembalikan bulan ini ke default"
+            >
+              Reset Bulan
+            </button>
+          </div>
+        </div>
+        <div class="table-toolbar">
+          <div
+            class="filter-chips"
+            id="tableFilterChips"
+            role="group"
+            aria-label="Filter baris jadwal"
+          >
+            <button type="button" class="filter-chip active" data-filter="ALL">
+              Semua
+            </button>
+            <button type="button" class="filter-chip" data-filter="ACTIVE">
+              Shift Aktif
+            </button>
+            <button type="button" class="filter-chip" data-filter="WEEKEND">
+              Sabtu/Minggu
+            </button>
+            <button type="button" class="filter-chip" data-filter="OVERTIME">
+              Over Time
+            </button>
+            <button type="button" class="filter-chip" data-filter="OFF">
+              Off / S8
+            </button>
+          </div>
+          <span class="card-sub mono" id="filteredCountLabel">0 hari</span>
+        </div>
+        <div class="table-wrap">
+          <table class="ledger">
+            <thead>
+              <tr>
+                <th style="width: 96px">Tanggal</th>
+                <th style="width: 128px">Hari</th>
+                <th style="width: 210px">Jadwal</th>
+                <th style="text-align: right">Nominal (IDR)</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Shared Filter Popover for Shift Selection -->
+    <div
+      id="shiftPopover"
+      class="shift-popover"
+      role="listbox"
+      aria-label="Pilih jadwal shift"
+    >
+      <div class="shift-popover-head">
+        <span id="popoverDayLabel">Tanggal</span>
+        <span>Jadwal</span>
+      </div>
+      <div class="shift-grid" id="shiftPopoverGrid"></div>
+    </div>
+
+    <footer class="footer">
+      <span class="mono" id="lastUpdatedText"
+        >last update : 23/12/2026, 14.26.31</span
+      >
+    </footer>
+
+    <!-- Drawer Sync / Backup -->
+    <div
+      id="syncDrawer"
+      class="drawer-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="drawerTitle"
+    >
+      <div class="drawer">
+        <div class="card-head">
+          <div>
+            <div class="card-title" id="drawerTitle">
+              Sinkronisasi Lintas Perangkat &amp; Backup
+            </div>
+            <div class="card-sub">
+              Opsional: hubungkan endpoint JSON REST (updatedAt terbaru yang
+              menang)
+            </div>
+          </div>
+          <button id="closeSyncBtn" class="btn">Tutup</button>
+        </div>
+        <div class="drawer-body">
+          <div class="field">
+            <label for="remoteUrlInput"
+              >Endpoint JSON URL (opsional, mis. Firebase RTDB
+              <code>.../shift.json</code>)</label
+            >
+            <input
+              id="remoteUrlInput"
+              type="url"
+              placeholder="https://example.firebaseio.com/buku-kas.json"
+            />
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 8px">
+            <button id="pullRemoteBtn" class="btn">Pull Terbaru</button>
+            <button id="pushRemoteBtn" class="btn btn-emerald">
+              Push Sekarang
+            </button>
+            <button id="exportJsonBtn" class="btn">Export JSON</button>
+            <button id="importJsonBtn" class="btn">Import JSON</button>
+          </div>
+          <textarea
+            id="jsonArea"
+            class="json-box"
+            spellcheck="false"
+          ></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // Rentang kalender terkunci: 2026-12-01 s/d 2029-03-31
+        const MIN_YM = { year: 2026, month: 12 };
+        const MAX_YM = { year: 2029, month: 3 };
+        const STORAGE_KEY = "buku_kas_shift_v1";
+        const INITIAL_FOOTER_TEXT = "last update : 23/12/2026, 14.26.31";
+        const SHIFT_OPTIONS = [
+          "Off",
+          "S6",
+          "S7",
+          "S8",
+          "S9",
+          "S10",
+          "S11",
+          "S12",
+          "S13",
+          "S15",
+          "S16",
+          "S20",
+          "S21",
+          "Over Time",
+        ];
+        const HARI_ID = [
+          "Minggu",
+          "Senin",
+          "Selasa",
+          "Rabu",
+          "Kamis",
+          "Jum'at",
+          "Sabtu",
+        ];
+        const BULAN_ID = [
+          "",
+          "Januari",
+          "Februari",
+          "Maret",
+          "April",
+          "Mei",
+          "Juni",
+          "Juli",
+          "Agustus",
+          "September",
+          "Oktober",
+          "November",
+          "Desember",
+        ];
+
+        // Seed Desember 2026
+        const DEC_2026_SEED = {
+          1: "S8",
+          2: "S10",
+          3: "Off",
+          4: "S16",
+          5: "S21",
+          6: "Off",
+          7: "S13",
+          8: "S13",
+          9: "S15",
+          10: "Off",
+          11: "S15",
+          12: "Off",
+          13: "Off",
+          14: "S13",
+          15: "S21",
+          16: "Off",
+          17: "Off",
+          18: "Off",
+          19: "S10",
+          20: "S12",
+          21: "S12",
+          22: "S21",
+          23: "Off",
+          24: "S15",
+          25: "S15",
+          26: "S13",
+          27: "S21",
+          28: "Off",
+          29: "Off",
+          30: "Off",
+          31: "Off",
+        };
+
+        function listMonthsInRange() {
+          const list = [];
+          let y = MIN_YM.year;
+          let m = MIN_YM.month;
+          while (y < MAX_YM.year || (y === MAX_YM.year && m <= MAX_YM.month)) {
+            const key = `${y}-${String(m).padStart(2, "0")}`;
+            list.push({ year: y, month: m, key, label: `${BULAN_ID[m]} ${y}` });
+            m += 1;
+            if (m > 12) {
+              m = 1;
+              y += 1;
+            }
+          }
+          return list;
+        }
+
+        const MONTHS = listMonthsInRange();
+
+        function daysInMonth(year, month) {
+          return new Date(year, month, 0).getDate();
+        }
+
+        function createDefaultMonthData(ymKey) {
+          const [y, m] = ymKey.split("-").map(Number);
+          const days = daysInMonth(y, m);
+          const shifts = {};
+          for (let d = 1; d <= days; d++) {
+            shifts[d] = ymKey === "2026-12" ? DEC_2026_SEED[d] || "Off" : "Off";
+          }
+          return {
+            shifts,
+            comp: { gajiPokok: 0, bonus: 0, aia: 0 },
+          };
+        }
+
+        function normalizeShiftCode(code) {
+          const raw = String(code || "")
+            .trim()
+            .toUpperCase()
+            .replace(/\s+/g, " ");
+          if (!raw || raw === "OFF" || raw === "-") return "Off";
+          if (raw === "OVER TIME" || raw === "OVERTIME" || raw === "OT")
+            return "Over Time";
+          return raw;
+        }
+
+        // Mesin hitung tarif shift sesuai aturan
+        function calcShiftFee(year, month, day, code) {
+          const norm = normalizeShiftCode(code);
+          if (norm === "Off" || norm === "S8") return 0;
+          if (norm === "Over Time") return 370000;
+
+          const dow = new Date(year, month - 1, day).getDay(); // 0=Min, 6=Sab
+          const isWeekend = dow === 0 || dow === 6;
+
+          const match = norm.match(/^S?(\d+)$/);
+          if (!match) return 0;
+          const num = Number(match[1]);
+
+          if (num === 8) return 0;
+          if (num >= 6 && num <= 12) return 50000;
+          if (num === 13) return isWeekend ? 60000 : 50000;
+          if (num === 15 || num === 16) return isWeekend ? 65000 : 50000;
+          if (num === 20 || num === 21) return isWeekend ? 85000 : 75000;
+
+          return 0;
+        }
+
+        function formatIDR(num) {
+          return "Rp " + Math.round(Number(num) || 0).toLocaleString("id-ID");
+        }
+
+        function formatDateTime(isoStr, hasSaved) {
+          if (!hasSaved || !isoStr) return INITIAL_FOOTER_TEXT;
+          const dt = new Date(isoStr);
+          if (Number.isNaN(dt.getTime())) return INITIAL_FOOTER_TEXT;
+          const dd = String(dt.getDate()).padStart(2, "0");
+          const mm = String(dt.getMonth() + 1).padStart(2, "0");
+          const yyyy = dt.getFullYear();
+          const hh = String(dt.getHours()).padStart(2, "0");
+          const min = String(dt.getMinutes()).padStart(2, "0");
+          const ss = String(dt.getSeconds()).padStart(2, "0");
+          return `last update : ${dd}/${mm}/${yyyy}, ${hh}.${min}.${ss}`;
+        }
+
+        function encodeStateHash(st) {
+          const json = JSON.stringify(st);
+          const bytes = new TextEncoder().encode(json);
+          let bin = "";
+          for (let i = 0; i < bytes.length; i++)
+            bin += String.fromCharCode(bytes[i]);
+          return (
+            "#state=" +
+            btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
+          );
+        }
+
+        function decodeStateHash() {
+          const h = window.location.hash || "";
+          if (!h.startsWith("#state=")) return null;
+          try {
+            let b64 = h.slice(7).replace(/-/g, "+").replace(/_/g, "/");
+            while (b64.length % 4) b64 += "=";
+            const bin = atob(b64);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            const json = new TextDecoder().decode(bytes);
+            const parsed = JSON.parse(json);
+            if (parsed && typeof parsed === "object" && parsed.months)
+              return parsed;
+          } catch (_e) {
+            return null;
+          }
+          return null;
+        }
+
+        function loadLocalState() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.months) return parsed;
+          } catch (_e) {
+            return null;
+          }
+          return null;
+        }
+
+        function createInitialState() {
+          return {
+            activeMonth: "2026-12",
+            remoteUrl: "",
+            fontScale: 1,
+            hasSaved: false,
+            updatedAt: "",
+            months: {
+              "2026-12": createDefaultMonthData("2026-12"),
+            },
+          };
+        }
+
+        function normalizeState(rawState) {
+          const base = createInitialState();
+          const st = rawState && typeof rawState === "object" ? rawState : base;
+          const scales = [0.92, 1, 1.15];
+          const fontScale = scales.includes(Number(st.fontScale))
+            ? Number(st.fontScale)
+            : 1;
+
+          const cleanMonths = {};
+          Object.keys(st.months || {}).forEach((ymKey) => {
+            if (!MONTHS.some((m) => m.key === ymKey)) return;
+            const m = st.months[ymKey] || {};
+            const [y, mo] = ymKey.split("-").map(Number);
+            const maxD = daysInMonth(y, mo);
+            const cleanShifts = {};
+            for (let d = 1; d <= maxD; d++) {
+              const existing = m.shifts && m.shifts[d];
+              cleanShifts[d] = existing
+                ? normalizeShiftCode(existing)
+                : ymKey === "2026-12"
+                  ? DEC_2026_SEED[d] || "Off"
+                  : "Off";
+            }
+            const comp = m.comp || {};
+            cleanMonths[ymKey] = {
+              shifts: cleanShifts,
+              comp: {
+                gajiPokok: Math.max(0, Number(comp.gajiPokok) || 0),
+                bonus: Math.max(0, Number(comp.bonus) || 0),
+                aia: Math.max(0, Number(comp.aia) || 0),
+              },
+            };
+          });
+
+          if (!cleanMonths["2026-12"]) {
+            cleanMonths["2026-12"] = createDefaultMonthData("2026-12");
+          }
+
+          const activeMonth = MONTHS.some((m) => m.key === st.activeMonth)
+            ? st.activeMonth
+            : "2026-12";
+
+          return {
+            activeMonth,
+            remoteUrl: typeof st.remoteUrl === "string" ? st.remoteUrl : "",
+            fontScale,
+            hasSaved: Boolean(st.hasSaved || st.updatedAt),
+            updatedAt: typeof st.updatedAt === "string" ? st.updatedAt : "",
+            months: cleanMonths,
+          };
+        }
+
+        function ensureMonth(st, ymKey) {
+          if (!st.months) st.months = {};
+          if (!st.months[ymKey]) {
+            st.months[ymKey] = createDefaultMonthData(ymKey);
+          }
+          if (!st.months[ymKey].shifts) st.months[ymKey].shifts = {};
+          if (!st.months[ymKey].comp) {
+            st.months[ymKey].comp = { gajiPokok: 0, bonus: 0, aia: 0 };
+          }
+          return st.months[ymKey];
+        }
+
+        function pickLatestState() {
+          const hashState = decodeStateHash();
+          const localState = loadLocalState();
+          let chosen = createInitialState();
+
+          if (hashState && localState) {
+            const tHash = Date.parse(hashState.updatedAt || 0) || 0;
+            const tLocal = Date.parse(localState.updatedAt || 0) || 0;
+            chosen = tHash >= tLocal ? hashState : localState;
+          } else if (hashState) {
+            chosen = hashState;
+          } else if (localState) {
+            chosen = localState;
+          }
+
+          return normalizeState(chosen);
+        }
+
+        let state = pickLatestState();
+        const undoStack = [];
+        const MAX_UNDO = 40;
+        let activeRowFilter = "ALL";
+        let openPopoverDay = null;
+
+        function cloneSnapshot() {
+          return JSON.parse(JSON.stringify(state));
+        }
+
+        function pushUndoSnapshot() {
+          undoStack.push(cloneSnapshot());
+          if (undoStack.length > MAX_UNDO) undoStack.shift();
+          updateUndoButton();
+        }
+
+        function updateUndoButton() {
+          const btn = document.getElementById("undoBtn");
+          if (btn) btn.disabled = undoStack.length === 0;
+        }
+
+        function updateSyncBadge(text, warn) {
+          const dot = document.getElementById("syncDot");
+          const label = document.getElementById("syncText");
+          const updated = document.getElementById("lastUpdatedText");
+          if (dot) dot.classList.toggle("warn", Boolean(warn));
+          if (label) label.textContent = text;
+          if (updated)
+            updated.textContent = formatDateTime(
+              state.updatedAt,
+              state.hasSaved,
+            );
+        }
+
+        function persistState(markSyncing) {
+          state.hasSaved = true;
+          state.updatedAt = new Date().toISOString();
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (_e) {}
+          try {
+            const nextHash = encodeStateHash(state);
+            if (nextHash.length < 120000 && window.location.hash !== nextHash) {
+              history.replaceState(null, "", nextHash);
+            }
+          } catch (_e) {}
+          updateSyncBadge(markSyncing ? "Menyimpan..." : "Tersimpan", false);
+        }
+
+        function showToast(msg) {
+          const el = document.getElementById("toast");
+          if (!el) return;
+          el.textContent = msg;
+          el.classList.add("show");
+          clearTimeout(showToast._t);
+          showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+        }
+
+        const monthSelect = document.getElementById("monthSelect");
+        MONTHS.forEach((m) => {
+          const opt = document.createElement("option");
+          opt.value = m.key;
+          opt.textContent = m.label;
+          monthSelect.appendChild(opt);
+        });
+
+        function computeMonthSummary(ymKey) {
+          const [y, m] = ymKey.split("-").map(Number);
+          const days = daysInMonth(y, m);
+          const mData = ensureMonth(state, ymKey);
+          let shiftFee = 0;
+          let activeDays = 0;
+          const daily = [];
+
+          for (let d = 1; d <= days; d++) {
+            const code = normalizeShiftCode(mData.shifts[d] || "Off");
+            const fee = calcShiftFee(y, m, d, code);
+            shiftFee += fee;
+            if (fee > 0) activeDays += 1;
+            daily.push({
+              day: d,
+              code,
+              fee,
+              dow: new Date(y, m - 1, d).getDay(),
+            });
+          }
+
+          const comp = mData.comp || { gajiPokok: 0, bonus: 0, aia: 0 };
+          const compTotal =
+            (Number(comp.gajiPokok) || 0) +
+            (Number(comp.bonus) || 0) +
+            (Number(comp.aia) || 0);
+          return {
+            shiftFee,
+            activeDays,
+            compTotal,
+            total: shiftFee + compTotal,
+            daily,
+            comp,
+          };
+        }
+
+        function renderDonut(summary) {
+          const svg = document.getElementById("donutChart");
+          const parts = [
+            { label: "Shift Fee", value: summary.shiftFee, color: "#10b981" },
+            {
+              label: "Gaji Pokok",
+              value: Number(summary.comp.gajiPokok) || 0,
+              color: "#38bdf8",
+            },
+            {
+              label: "Bonus",
+              value: Number(summary.comp.bonus) || 0,
+              color: "#f59e0b",
+            },
+            {
+              label: "AIA",
+              value: Number(summary.comp.aia) || 0,
+              color: "#a78bfa",
+            },
+          ];
+          const sum = parts.reduce((acc, p) => acc + Math.max(0, p.value), 0);
+
+          const cx = 86,
+            cy = 105,
+            r = 58,
+            strokeW = 20;
+          const circ = 2 * Math.PI * r;
+          let offset = 0;
+
+          let arcs = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#1e293b" stroke-width="${strokeW}" />`;
+          if (sum > 0) {
+            parts.forEach((p) => {
+              const v = Math.max(0, p.value);
+              if (!v) return;
+              const len = (v / sum) * circ;
+              arcs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${p.color}" stroke-width="${strokeW}" stroke-dasharray="${len} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" />`;
+              offset += len;
+            });
+          }
+
+          let legend = "";
+          parts.forEach((p, idx) => {
+            const y = 38 + idx * 42;
+            legend += `
+            <rect x="168" y="${y - 9}" width="10" height="10" rx="2" fill="${p.color}" />
+            <text x="184" y="${y}" fill="#94a3b8" font-size="11.5">${p.label}</text>
+            <text x="184" y="${y + 16}" fill="#e6edf5" font-size="12" font-family="monospace">${formatIDR(p.value)}</text>
+          `;
+          });
+
+          svg.innerHTML = `
+          ${arcs}
+          <text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="#8b99ab" font-size="10">TOTAL</text>
+          <text x="${cx}" y="${cy + 13}" text-anchor="middle" fill="#e6edf5" font-size="11" font-family="monospace">${Math.round(sum / 1000)}k</text>
+          ${legend}
+        `;
+        }
+
+        function renderBarChart(daily) {
+          const svg = document.getElementById("barChart");
+          const maxFee = Math.max(85000, ...daily.map((d) => d.fee));
+          const plotX = 46,
+            plotY = 18,
+            plotW = 700,
+            plotH = 156;
+          const n = daily.length || 30;
+          const slotW = plotW / n;
+          const barW = Math.max(4, slotW - 4);
+
+          let bars = `
+          <line x1="${plotX}" y1="${plotY + plotH}" x2="${plotX + plotW}" y2="${plotY + plotH}" stroke="#232d3b" />
+          <text x="${plotX - 6}" y="${plotY + 8}" text-anchor="end" fill="#8b99ab" font-size="10" font-family="monospace">${Math.round(maxFee / 1000)}k</text>
+          <text x="${plotX - 6}" y="${plotY + plotH}" text-anchor="end" fill="#8b99ab" font-size="10" font-family="monospace">0</text>
+        `;
+
+          daily.forEach((d, i) => {
+            const h = (d.fee / maxFee) * plotH;
+            const x = plotX + i * slotW + 2;
+            const y = plotY + plotH - h;
+            const isWknd = d.dow === 0 || d.dow === 6;
+            const fill =
+              d.fee === 0
+                ? "#1b232e"
+                : d.code === "Over Time"
+                  ? "#a78bfa"
+                  : isWknd
+                    ? "#f59e0b"
+                    : "#10b981";
+            bars += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(2, h).toFixed(1)}" rx="2" fill="${fill}"><title>Tgl ${d.day}: ${d.code} (${formatIDR(d.fee)})</title></rect>`;
+            if (d.day === 1 || d.day % 5 === 0 || d.day === n) {
+              bars += `<text x="${(x + barW / 2).toFixed(1)}" y="${plotY + plotH + 16}" text-anchor="middle" fill="#8b99ab" font-size="10" font-family="monospace">${d.day}</text>`;
+            }
+          });
+
+          svg.innerHTML = bars;
+        }
+
+        const popover = document.getElementById("shiftPopover");
+        const popoverGrid = document.getElementById("shiftPopoverGrid");
+        const popoverDayLabel = document.getElementById("popoverDayLabel");
+
+        function closeShiftPopover() {
+          openPopoverDay = null;
+          popover.classList.remove("open");
+          document
+            .querySelectorAll(".shift-filter-btn")
+            .forEach((b) => b.setAttribute("aria-expanded", "false"));
+        }
+
+        function openShiftPopoverForButton(btn, day) {
+          const ymKey = state.activeMonth;
+          const mData = ensureMonth(state, ymKey);
+          const currentCode = normalizeShiftCode(mData.shifts[day] || "Off");
+          openPopoverDay = day;
+          popoverDayLabel.textContent = `Tanggal ${day}`;
+
+          popoverGrid.innerHTML = SHIFT_OPTIONS.map((opt) => {
+            const isOvertime = opt === "Over Time";
+            const active = opt === currentCode ? "active" : "";
+            const cls = `shift-opt ${isOvertime ? "wide overtime" : ""} ${active}`;
+            return `<button type="button" class="${cls}" data-shift="${opt}">${opt}</button>`;
+          }).join("");
+
+          popoverGrid.querySelectorAll(".shift-opt").forEach((optBtn) => {
+            optBtn.addEventListener("click", () => {
+              pushUndoSnapshot();
+              mData.shifts[day] = optBtn.dataset.shift;
+              persistState(true);
+              closeShiftPopover();
+              renderAll();
+            });
+          });
+
+          const rect = btn.getBoundingClientRect();
+          const popW = 248;
+          const left = Math.min(
+            window.innerWidth - popW - 12,
+            Math.max(12, rect.left),
+          );
+          const top = Math.min(window.innerHeight - 280, rect.bottom + 6);
+          popover.style.left = `${left}px`;
+          popover.style.top = `${top}px`;
+          popover.classList.add("open");
+          document
+            .querySelectorAll(".shift-filter-btn")
+            .forEach((b) => b.setAttribute("aria-expanded", "false"));
+          btn.setAttribute("aria-expanded", "true");
+        }
+
+        document.addEventListener("click", (e) => {
+          if (
+            !e.target.closest("#shiftPopover") &&
+            !e.target.closest(".shift-filter-btn")
+          ) {
+            closeShiftPopover();
+          }
+        });
+
+        function applyFontScale(scale) {
+          document.documentElement.style.setProperty(
+            "--font-scale",
+            String(scale),
+          );
+          document.querySelectorAll(".font-scale-btn").forEach((b) => {
+            b.classList.toggle("active", Number(b.dataset.scale) === scale);
+          });
+        }
+
+        function renderAll() {
+          applyFontScale(state.fontScale);
+
+          const ymKey = state.activeMonth;
+          const [y, m] = ymKey.split("-").map(Number);
+          const days = daysInMonth(y, m);
+          const mData = ensureMonth(state, ymKey);
+          const summary = computeMonthSummary(ymKey);
+
+          monthSelect.value = ymKey;
+          const idx = MONTHS.findIndex((item) => item.key === ymKey);
+          document.getElementById("prevMonthBtn").disabled = idx <= 0;
+          document.getElementById("nextMonthBtn").disabled =
+            idx >= MONTHS.length - 1;
+
+          const label = `${BULAN_ID[m]} ${y}`;
+          document.getElementById("compMonthLabel").textContent = label;
+          document.getElementById("ledgerMonthLabel").textContent = label;
+          const ledgerNoteEl = document.getElementById("ledgerMonthNote");
+          if (ledgerNoteEl) {
+            if (ymKey === "2026-12") {
+              ledgerNoteEl.textContent =
+                "notes: shift desember ini terakumulasi dengan gaji Januari";
+              ledgerNoteEl.style.display = "";
+            } else {
+              ledgerNoteEl.textContent = "";
+              ledgerNoteEl.style.display = "none";
+            }
+          }
+
+          document.getElementById("gajiPokokInput").value =
+            summary.comp.gajiPokok || "";
+          document.getElementById("bonusInput").value =
+            summary.comp.bonus || "";
+          document.getElementById("aiaInput").value = summary.comp.aia || "";
+          document.getElementById("compTotalDisplay").textContent = formatIDR(
+            summary.total,
+          );
+
+          let rangeShift = 0;
+          let rangeTotal = 0;
+          let recordedMonths = 0;
+          Object.keys(state.months).forEach((k) => {
+            if (!MONTHS.some((item) => item.key === k)) return;
+            const s = computeMonthSummary(k);
+            rangeShift += s.shiftFee;
+            rangeTotal += s.total;
+            if (s.total > 0 || s.activeDays > 0) recordedMonths += 1;
+          });
+
+          document.getElementById("kpiShiftFee").textContent = formatIDR(
+            summary.shiftFee,
+          );
+          document.getElementById("kpiShiftCount").textContent =
+            `${summary.activeDays} hari shift berbayar`;
+          document.getElementById("kpiTakeHome").textContent = formatIDR(
+            summary.total,
+          );
+          document.getElementById("kpiRangeShift").textContent =
+            formatIDR(rangeShift);
+          document.getElementById("kpiRangeMonths").textContent =
+            `${recordedMonths} bulan tercatat`;
+          document.getElementById("kpiRangeTotal").textContent =
+            formatIDR(rangeTotal);
+
+          renderDonut(summary);
+          renderBarChart(summary.daily);
+
+          const tbody = document.getElementById("ledgerBody");
+          tbody.innerHTML = "";
+          let visibleCount = 0;
+
+          for (let d = 1; d <= days; d++) {
+            const dow = new Date(y, m - 1, d).getDay();
+            const isWknd = dow === 0 || dow === 6;
+            const code = normalizeShiftCode(mData.shifts[d] || "Off");
+            const fee = calcShiftFee(y, m, d, code);
+
+            if (activeRowFilter === "ACTIVE" && fee <= 0) continue;
+            if (activeRowFilter === "WEEKEND" && !isWknd) continue;
+            if (activeRowFilter === "OVERTIME" && code !== "Over Time")
+              continue;
+            if (
+              activeRowFilter === "OFF" &&
+              !(code === "Off" || code === "S8" || fee === 0)
+            )
+              continue;
+
+            visibleCount += 1;
+            const tr = document.createElement("tr");
+            if (isWknd) tr.classList.add("weekend");
+
+            const badgeClass =
+              code === "Off"
+                ? "shift-badge off"
+                : code === "Over Time"
+                  ? "shift-badge overtime"
+                  : "shift-badge";
+
+            tr.innerHTML = `
+            <td class="mono">${d}</td>
+            <td>${HARI_ID[dow]}</td>
+            <td>
+              <div class="shift-filter-wrap">
+                <button type="button" class="shift-filter-btn" data-day="${d}" aria-expanded="false" aria-label="Pilih jadwal tanggal ${d}">
+                  <span class="${badgeClass} mono">${code}</span>
+                  <span style="color:var(--muted); font-size:0.72rem;">▼</span>
+                </button>
+              </div>
+            </td>
+            <td class="mono" style="text-align:right; color:${code === "Over Time" ? "#fbbf24" : fee > 0 ? "#34d399" : "#9fb0c4"}; font-weight:${fee > 0 ? "600" : "400"};">
+              ${formatIDR(fee)}
+            </td>
+          `;
+            tbody.appendChild(tr);
+          }
+
+          document.getElementById("filteredCountLabel").textContent =
+            `${visibleCount} dari ${days} hari`;
+
+          tbody.querySelectorAll(".shift-filter-btn").forEach((btn) => {
+            btn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              const day = Number(btn.dataset.day);
+              if (openPopoverDay === day) {
+                closeShiftPopover();
+              } else {
+                openShiftPopoverForButton(btn, day);
+              }
+            });
+          });
+
+          updateUndoButton();
+          updateSyncBadge("Tersimpan", false);
+        }
+
+        // Text scale buttons (A-, A, A+)
+        document.querySelectorAll(".font-scale-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.fontScale = Number(btn.dataset.scale) || 1;
+            applyFontScale(state.fontScale);
+            persistState(true);
+          });
+        });
+
+        // Filter chips
+        document
+          .querySelectorAll("#tableFilterChips .filter-chip")
+          .forEach((chip) => {
+            chip.addEventListener("click", () => {
+              activeRowFilter = chip.dataset.filter;
+              document
+                .querySelectorAll("#tableFilterChips .filter-chip")
+                .forEach((c) => c.classList.remove("active"));
+              chip.classList.add("active");
+              closeShiftPopover();
+              renderAll();
+            });
+          });
+
+        // Kontrol Header
+        monthSelect.addEventListener("change", (e) => {
+          state.activeMonth = e.target.value;
+          ensureMonth(state, state.activeMonth);
+          closeShiftPopover();
+          persistState(true);
+          renderAll();
+        });
+
+        document
+          .getElementById("prevMonthBtn")
+          .addEventListener("click", () => {
+            const idx = MONTHS.findIndex((m) => m.key === state.activeMonth);
+            if (idx > 0) {
+              state.activeMonth = MONTHS[idx - 1].key;
+              ensureMonth(state, state.activeMonth);
+              closeShiftPopover();
+              persistState(true);
+              renderAll();
+            }
+          });
+
+        document
+          .getElementById("nextMonthBtn")
+          .addEventListener("click", () => {
+            const idx = MONTHS.findIndex((m) => m.key === state.activeMonth);
+            if (idx >= 0 && idx < MONTHS.length - 1) {
+              state.activeMonth = MONTHS[idx + 1].key;
+              ensureMonth(state, state.activeMonth);
+              closeShiftPopover();
+              persistState(true);
+              renderAll();
+            }
+          });
+
+        // Kompensasi inputs
+        ["gajiPokokInput", "bonusInput", "aiaInput"].forEach((id, i) => {
+          const keys = ["gajiPokok", "bonus", "aia"];
+          const el = document.getElementById(id);
+          let snapTaken = false;
+          el.addEventListener("focus", () => {
+            snapTaken = false;
+          });
+          el.addEventListener("input", (e) => {
+            if (!snapTaken) {
+              pushUndoSnapshot();
+              snapTaken = true;
+            }
+            const mData = ensureMonth(state, state.activeMonth);
+            mData.comp[keys[i]] = Math.max(0, Number(e.target.value) || 0);
+            persistState(true);
+            renderAll();
+          });
+        });
+
+        function triggerUndo() {
+          if (!undoStack.length) return;
+          state = normalizeState(undoStack.pop());
+          closeShiftPopover();
+          persistState(false);
+          renderAll();
+          showToast("Perubahan dibatalkan (Undo)");
+        }
+
+        document
+          .getElementById("undoBtn")
+          .addEventListener("click", triggerUndo);
+
+        document.getElementById("saveBtn").addEventListener("click", () => {
+          persistState(false);
+          showToast("Data tersimpan ke lokal & link hash");
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (
+            (e.metaKey || e.ctrlKey) &&
+            e.key.toLowerCase() === "z" &&
+            !e.shiftKey
+          ) {
+            if (
+              document.activeElement &&
+              ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)
+            )
+              return;
+            e.preventDefault();
+            triggerUndo();
+          }
+        });
+
+        document
+          .getElementById("resetMonthBtn")
+          .addEventListener("click", () => {
+            pushUndoSnapshot();
+            state.months[state.activeMonth] = createDefaultMonthData(
+              state.activeMonth,
+            );
+            closeShiftPopover();
+            persistState(true);
+            renderAll();
+            showToast("Bulan direset ke default");
+          });
+
+        // Copy Sync Link
+        document.getElementById("copySyncBtn").addEventListener("click", () => {
+          persistState(false);
+          const url =
+            window.location.origin +
+            window.location.pathname +
+            encodeStateHash(state);
+          try {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(url).catch(() => {});
+            }
+            const ta = document.createElement("textarea");
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            showToast("Link sync tersalin ke clipboard");
+          } catch (_e) {
+            showToast("Salin URL dari address bar");
+          }
+        });
+
+        // Drawer Sync / Backup
+        const drawer = document.getElementById("syncDrawer");
+        const jsonArea = document.getElementById("jsonArea");
+        const remoteInput = document.getElementById("remoteUrlInput");
+
+        document.getElementById("openSyncBtn").addEventListener("click", () => {
+          remoteInput.value = state.remoteUrl || "";
+          jsonArea.value = JSON.stringify(state, null, 2);
+          drawer.classList.add("open");
+        });
+
+        document
+          .getElementById("closeSyncBtn")
+          .addEventListener("click", () => {
+            drawer.classList.remove("open");
+          });
+
+        remoteInput.addEventListener("change", () => {
+          state.remoteUrl = remoteInput.value.trim();
+          persistState(true);
+        });
+
+        document
+          .getElementById("exportJsonBtn")
+          .addEventListener("click", () => {
+            jsonArea.value = JSON.stringify(state, null, 2);
+            showToast("JSON diekspor ke kotak teks");
+          });
+
+        document
+          .getElementById("importJsonBtn")
+          .addEventListener("click", () => {
+            try {
+              const parsed = JSON.parse(jsonArea.value);
+              if (!parsed || !parsed.months)
+                throw new Error("Format tidak valid");
+              pushUndoSnapshot();
+              state = normalizeState(parsed);
+              persistState(true);
+              renderAll();
+              showToast("Data JSON berhasil diimpor");
+            } catch (_e) {
+              showToast("JSON tidak valid");
+            }
+          });
+
+        async function pullRemote() {
+          const url = (state.remoteUrl || remoteInput.value || "").trim();
+          if (!url) return showToast("Isi Endpoint JSON URL terlebih dahulu");
+          updateSyncBadge("Mengambil...", true);
+          try {
+            const res = await fetch(url, { cache: "no-store" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            const remote = await res.json();
+            if (remote && remote.months) {
+              const tRemote = Date.parse(remote.updatedAt || 0) || 0;
+              const tLocal = Date.parse(state.updatedAt || 0) || 0;
+              if (tRemote >= tLocal) {
+                pushUndoSnapshot();
+                state = normalizeState(remote);
+                persistState(false);
+                renderAll();
+                jsonArea.value = JSON.stringify(state, null, 2);
+                showToast("Data terbaru berhasil ditarik");
+              } else {
+                updateSyncBadge("Tersimpan", false);
+                showToast("Data lokal lebih baru");
+              }
+            }
+          } catch (_e) {
+            updateSyncBadge("Gagal pull", true);
+            showToast("Gagal mengambil data remote");
+          }
+        }
+
+        async function pushRemote() {
+          const url = (state.remoteUrl || remoteInput.value || "").trim();
+          if (!url) return showToast("Isi Endpoint JSON URL terlebih dahulu");
+          state.remoteUrl = url;
+          persistState(true);
+          try {
+            const res = await fetch(url, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(state),
+            });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            updateSyncBadge("Tersinkron", false);
+            showToast("Berhasil push ke endpoint");
+          } catch (_e) {
+            updateSyncBadge("Gagal push", true);
+            showToast("Gagal push ke endpoint");
+          }
+        }
+
+        document
+          .getElementById("pullRemoteBtn")
+          .addEventListener("click", pullRemote);
+        document
+          .getElementById("pushRemoteBtn")
+          .addEventListener("click", pushRemote);
+
+        if (state.remoteUrl) {
+          pullRemote();
+        }
+
+        renderAll();
+      })();
+    </script>
+  </body>
+</html>
